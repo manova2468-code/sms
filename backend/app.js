@@ -1,4 +1,3 @@
-
 import cors from "cors";
 import express from "express";
 import helmet from "helmet";
@@ -7,57 +6,31 @@ import studentRouter from "./route/studentRouter.js";
 import cookieParser from "cookie-parser";
 import aiRouter from "./route/aiRouter.js";
 
-const app = express();
-
-// Allowed frontend URLs
-const allowedOrigins = [
-    "https://pulsework-n92fmdykn-manova-g.vercel.app",
-    "https://pulsework-izbct57h7-manova-g.vercel.app",
-    "http://localhost:5173"
-];
-
-// CORS configuration
+const app=express();
 app.use(cors({
-    origin: function (origin, callback) {
-
-        if (!origin || allowedOrigins.includes(origin)) {
-            callback(null, true);
-        } else {
-            console.log("Blocked by CORS:", origin);
-            callback(new Error("Not allowed by CORS"));
-        }
-
-    },
-    credentials: true,
-    methods: ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
-    allowedHeaders: ["Content-Type", "Authorization"]
+    origin:process.env.CLIENT_URL,
+    credentials: true
 }));
 
-// Middleware
-app.use(express.json());
-app.use(cookieParser());
-app.use(helmet());
+app.use(express.json()); //read json data from request body
+app.use("/api/ai", aiRouter); // Use the AI router for /api/ai routes
+app.use(cookieParser());//Read cookies
+app.use(helmet()); //adding security header
+app.use("/api/students",studentRouter);
 
-// API routes
-app.use("/api/ai", aiRouter);
-app.use("/api/students", studentRouter);
-
-// Test API
-app.get("/api/student", (req, res) => {
+//creating simple api route
+app.get("/api/student",(req,res)=>{
     res.json({
-        message: "Student API routes"
+        "message":"Student API routes"
     });
 });
-
-// Health check
-app.get("/health", (req, res) => {
+app.get("/health",(req,res)=>{
     res.status(200).json({
-        success: true,
-        message: "Backend is running"
+        success:true,
+        message:"Backend is running"
     });
 });
 
-// Error handler
-app.use(errorHandler);
 
+app.use(errorHandler);
 export default app;
