@@ -9,37 +9,57 @@ import app from "./app.js";
 import connectDB from "./config/db.js";
 import socketAuth from "./middleware/socketAuth.js";
 
-const PORT=process.env.PORT || 5000;
+const PORT = process.env.PORT || 5000;
 
-const server = createServer(app); //Create HTTP server
+const server = createServer(app);
 
-//Attach socket.io to the HTTP server
-const io=new Server(server, {
+// Socket.IO CORS configuration
+const allowedOrigins = [
+    "https://pulsework-n92fmdykn-manova-g.vercel.app",
+    "https://pulsework-izbct57h7-manova-g.vercel.app",
+    "http://localhost:5173"
+];
+
+const io = new Server(server, {
     cors: {
-        origin: process.env.CLIENT_URL,
-        credentials:true
+        origin: allowedOrigins,
+        methods: ["GET", "POST"],
+        credentials: true
     }
 });
 
-//Check JWT before allowing connection
+// JWT authentication
 io.use(socketAuth);
 
-//When frontend connects
-io.on("connection",(socket)=>{ //on-event listener,server-object
-    console.log("User connected:",socket.id);
+// Socket connection
+io.on("connection", (socket) => {
 
-    //When frontend disconnects
-    socket.on("disconnect",()=>{
-        console.log("User disconnected")
-    })
+    console.log("User connected:", socket.id);
+
+    socket.on("disconnect", () => {
+        console.log("User disconnected:", socket.id);
+    });
+
 });
 
-//Start backend
-async function startServer(){
-    await connectDB();
+// Start backend
+async function startServer() {
 
-    server.listen(PORT,"0.0.0.0.",()=>{
-        console.log(`Server running on port ${PORT}`)
-    });
+    try {
+
+        await connectDB();
+
+        server.listen(PORT, "0.0.0.0", () => {
+            console.log(`Server running on port ${PORT}`);
+        });
+
+    } catch (error) {
+
+        console.error("Server startup failed:", error);
+
+        process.exit(1);
+
+    }
 }
+
 startServer();
