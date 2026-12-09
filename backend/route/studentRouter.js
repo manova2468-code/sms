@@ -11,8 +11,8 @@ const router=express.Router();
 
 //router.get("/",getStudents);
 //router.post("/",upload.single("file"),validateSchema,addStudent);
-// router.post("/register",registerStudent);
-// router.post("/login", loginStudent);
+ router.post("/register",registerStudent);
+ router.post("/login", loginStudent);
 // router.get("/profile",authMiddleware,getProfile);
 // router.get("/:id",getStudent);
 // router.put("/:id",authMiddleware,roleMiddleware("admin"),updateStudent);
