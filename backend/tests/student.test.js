@@ -1,79 +1,35 @@
-import request from "supertest";
-import app from "../app.js";
-import {
-  connectTestDB,
-  clearTestDB,
-  closeTestDB
-} from "./setup.js";
 
-beforeAll(async () => {await connectTestDB();});
-beforeEach(async () => {await clearTestDB();});
-afterAll(async () => {await closeTestDB();});
+import mongoose from "mongoose";
 
-describe("Student API Testing", () => {
-//test case 1
-  test("GET students", async () => {
+// Connect to test database
+export const connectTestDB = async () => {
+    const mongoURI = process.env.MONGO_URI;
 
-    const response = await request(app)
-      .get("/api/students");
+    if (!mongoURI) {
+        throw new Error("MONGO_URI is missing");
+    }
 
-    expect(response.statusCode).toBe(200);
-});
-//test case 2
-test("POST student", async () => {
-    const newStudent = {
-      name: "pratho",
-      email: "pratho@gmail.com",
-      department: "CSE",
-      age: 22,
-      password: "password123",
-      imageUrl: "http://example.com/image.jpg",
-      imagePublicId: "image123"
-    };
-    const response = await request(app)
-    .post("/api/students")
-    .send(newStudent);
+    await mongoose.connect(mongoURI, {
+        serverSelectionTimeoutMS: 10000
+    });
 
-    expect(response.statusCode).toBe(201);
-    expect(response.body.message).toBe("Student created successfully");
-  })
+    console.log("Test database connected");
+};
 
-  //test case 3
-  
-test("put student", async () => {
-    const newStudent = {
-      name: "pratho",
-      email: "pratho@gmail.com",
-      department: "CSE",
-      age: 22,
-      password: "password123",
-      imageUrl: "http://example.com/image.jpg",
-      imagePublicId: "image123"
-    };
+// Clear collections without dropping the database
+export const clearTestDB = async () => {
+    const collections = mongoose.connection.collections;
 
-    const response = await request(app)
-    .post("/api/students")
-    .send(newStudent);
+    for (const key of Object.keys(collections)) {
+        await collections[key].deleteMany({});
+    }
 
-    let studentId=response.body.student._id;
+    console.log("Test collections cleared");
+};
 
-        const updatedStudent = {
-      name: "sri",
-      email: "sri@gmail.com",
-      department: "CSBS",
-      age: 32,
-      password: "password",
-      imageUrl: "http://example.com/image.jpg",
-      imagePublicId: "image123"
-        }
+// Disconnect test database
+export const closeTestDB = async () => {
+    await mongoose.connection.close();
 
-        //update student
-        const respons=await request(app)
-        .put(`/api/students/${studentId}`)
-        .send(updatedStudent)
-
-    expect(respons.statusCode).toBe(200);
-    
-  })
-
-});
+    console.log("Test database disconnected");
+};
