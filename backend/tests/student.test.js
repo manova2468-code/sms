@@ -1,166 +1,118 @@
+
+
 import request from "supertest";
 import app from "../app.js";
 
-import{
+import {
     connectTestDB,
     clearTestDB,
     closeTestDB
 } from "./setup.js";
-import { updateStudent } from "../controller/studentController.js";
-beforeAll(async()=>{
+
+// Connect to test database
+beforeAll(async () => {
     await connectTestDB();
-});
-beforeEach(async()=>{
+}, 30000);
+
+// Clear test collections before every test
+beforeEach(async () => {
     await clearTestDB();
 });
-afterAll(async()=>{
+
+// Disconnect after all tests
+afterAll(async () => {
     await closeTestDB();
-});
-describe("Student API Testing",()=>{
-    test("GET students",async()=>{
-        const response =await request(app)
-        .get("/api/students");
+}, 30000);
+
+// Student test data
+const newStudent = {
+    name: "mano",
+    email: "mano@gmail.com",
+    department: "CSE",
+    age: 22,
+    password: "password123",
+    imageUrl: "http://example.com/image.jpg",
+    imagePublicId: "image123"
+};
+
+describe("Student API Testing", () => {
+
+    // TEST 1: GET Students
+    test("GET students", async () => {
+
+        const response = await request(app)
+            .get("/api/students");
+
         expect(response.statusCode).toBe(200);
     });
-    //test case 2
-    test("POST student",async()=>{
-        const newStudent={
-            name:"mano",
-            email:"mano@gmail.com",
-            department:"CSE",
-            age:22,
-            password:"password123",
-            imageUrl:"http://example.com/image.jpg",
-            imagePublicId:"image123"
-        };
-        const response=await request(app)
-        .post("/api/students")
-        .send(newStudent);
-        expect(response.statusCode).toBe(201);
-        expect(response.body.message).toBe("Student created successfully");
-    })
-      //test case 3
-    test("PUT student",async()=>{
-        const newStudent={
-            name:"mano",
-            email:"mano@gmail.com",
-            department:"CSE",
-            age:22,
-            password:"password123",
-            imageUrl:"http://example.com/image.jpg",
-            imagePublicId:"image123"
-        };
-        const response=await request(app)
-        .post("/api/students/")
-        .send(newStudent);
-        let studentId=response.body.student._id;
-         const updatedStudent={
-            name:"suba",
-            email:"suba@gmail.com",
-            department:"CSE",
-            age:22,
-            password:"password123",
-            imageUrl:"http://example.com/image.jpg",
-            imagePublicId:"image123"
-        };
-        //update student
-        const respons=await request(app)
-        .put(`/api/students/${studentId}`)
-        .send(updatedStudent)
 
-        expect(respons.statusCode).toBe(200);
-        
-    })
-    //test 4
-         //test case 3
-    test("DELETE student",async()=>{
-        const newStudent={
-            name:"mano",
-            email:"mano@gmail.com",
-            department:"CSE",
-            age:22,
-            password:"password123",
-            imageUrl:"http://example.com/image.jpg",
-            imagePublicId:"image123"
+    // TEST 2: POST Student
+    test("POST student", async () => {
+
+        const response = await request(app)
+            .post("/api/students")
+            .send(newStudent);
+
+        expect(response.statusCode).toBe(201);
+
+        expect(response.body.message)
+            .toBe("Student created successfully");
+
+        expect(response.body.student).toBeDefined();
+    });
+
+    // TEST 3: PUT Student
+    test("PUT student", async () => {
+
+        // Create student first
+        const createResponse = await request(app)
+            .post("/api/students")
+            .send(newStudent);
+
+        expect(createResponse.statusCode).toBe(201);
+
+        const studentId = createResponse.body.student._id;
+
+        expect(studentId).toBeDefined();
+
+        // Updated student details
+        const updatedStudent = {
+            name: "suba",
+            email: "suba@gmail.com",
+            department: "CSE",
+            age: 22,
+            password: "password123",
+            imageUrl: "http://example.com/image.jpg",
+            imagePublicId: "image123"
         };
-        const response=await request(app)
-        .post("/api/students/")
-        .send(newStudent);
-        let studentId=response.body.student._id;
-        //delete student
-        const respons=await request(app)
-        .delete(`/api/students/${studentId}`)
-        expect(respons.statusCode).toBe(200);
-        
-    })
+
+        // Update student
+        const response = await request(app)
+            .put(`/api/students/${studentId}`)
+            .send(updatedStudent);
+
+        expect(response.statusCode).toBe(200);
+    });
+
+    // TEST 4: DELETE Student
+    test("DELETE student", async () => {
+
+        // Create student first
+        const createResponse = await request(app)
+            .post("/api/students")
+            .send(newStudent);
+
+        expect(createResponse.statusCode).toBe(201);
+
+        const studentId = createResponse.body.student._id;
+
+        expect(studentId).toBeDefined();
+
+        // Delete student
+        const response = await request(app)
+            .delete(`/api/students/${studentId}`);
+
+        expect(response.statusCode).toBe(200);
+    });
 
 });
-// //Runs before all tests
-// beforeAll(async () => {
-//     await connectDB();
-// },15000)
-
-// //Runs after all tests
-// afterAll(async () =>{
-//     await mongoose.disconnect();
-// })
-// const agent =request.agent(app);
-// let studentId;
-// //unique email for every test run
-// const testStudent={
-//     name:"Test Student",
-//     email:"test@gmail.com",
-//     department:"computer science",
-//     age:22,
-//     password:"test123456",
-//     imageUrl:"imageUrl",
-//     imagePublicId:"imagePublicId"
-// };
-// beforeAll(async()=>{
-
-//     const login =await agent
-//     .post("/api/students/login")
-//     .set("Content-type","application/json; charset=utf-8")
-//     .send({
-//         email:process.env.TEST_email,
-//         password:process.env.TEST_PASSWORD
-//     });
-//     console.log("Login status:",login.status);
-//     console.log("Login response:",login.body);
-//     expect (login.status).toBe(200);
-// },30000)
-
-// afterAll(async()=>{
-//     await mongoose.disconnect();
-// },10000)
-// describe("Student CRUD Testing",()=>{
-//     //Crete student
-//     test("POST-Add student",async()=>{
-//         const response=await agent
-//         .post("/api/students")
-//         .send(testStudent);
-//         expect(response.status).toBe(201);
-//         expect(response.body.message).toBe("Student created successfully");
-//         studentId=response.body.student._id;
-//     });
-// })
-
-
-// describe("Student API Testing",()=>{
-
-//     //Test 1: Public API
-//     test("GET /api/student should return success",async()=>{
-//         const response = await request(app).get("/api/student");
-
-//         expect(response.status).toBe(200);
-//         expect(response.body.message).toBe("Student API routes")
-//     });
-
-//     //Test 2:API route for Studentroutes
-//     test("GET /api/students should return 401",async()=>{
-//         const response = await request(app)
-//         .get("/api/students");
-
-//         expect(response.status).toBe(401);
-//     })
-// });
